@@ -10,7 +10,7 @@ from pydantic import BaseModel, Field, AwareDatetime, StrictInt
 
 class Credentials(BaseModel):
     email: str = Field(pattern=r'^[^\s@]+@[^\s@]+\.[^\s@]+$')
-    password: str = Field(min_length=8,max_length=128)
+    password: str = Field(min_length=1,max_length=128)
 class Event(BaseModel):
     code: str = Field(min_length=1,max_length=80)
     name: str = Field(min_length=1)
@@ -62,6 +62,7 @@ def create_app(path,secret,admin_email=None,admin_password=None):
     def token(u): return {'token':jwt.encode({'sub':str(u['id']),'exp':datetime.now(timezone.utc)+timedelta(hours=8)},secret,algorithm='HS256'),'role':u['role'],'email':u['email']}
     @app.post('/api/auth/register',status_code=201)
     def register(data:Credentials):
+        if len(data.password)<8: fail(422,"Password must contain at least 8 characters")
         salt=secrets.token_hex(16)
         try:
             with db(True) as c:

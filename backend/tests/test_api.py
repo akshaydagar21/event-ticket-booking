@@ -5,7 +5,7 @@ from app import create_app
 
 @pytest.fixture
 def setup(tmp_path):
-    c=TestClient(create_app(str(tmp_path/'test.sqlite3'), 'test-secret', 'admin@example.com', 'admin-password'))
+    c=TestClient(create_app(str(tmp_path/'test.sqlite3'), 'test-secret-at-least-32-bytes-long', 'admin@example.com', 'admin-password'))
     def login(email,password):
         return {'Authorization':'Bearer '+c.post('/api/auth/login',json={'email':email,'password':password}).json()['token']}
     for email in ['user@example.com','other@example.com']:

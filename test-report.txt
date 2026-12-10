@@ -1,41 +1,10 @@
-F..........                                                              [100%]
-=================================== FAILURES ===================================
-__________________________________ test_auth ___________________________________
-
-setup = (<starlette.testclient.TestClient object at 0x7f937a8c9550>, {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6Ikp...hbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIzIiwiZXhwIjoxNzk2OTU2NTc2fQ.7_tdLt-x-e7EMzMqYf2oZ1Srrqkrqzsk1vGCJgO7OWU'})
-
-    def test_auth(setup):
-        c,a,u,o=setup
-        assert c.get('/api/events').status_code==401
-        assert event(c,u).status_code==403
->       assert c.post('/api/auth/login',json={'email':'user@example.com','password':'wrong'}).status_code==401
-E       AssertionError: assert 422 == 401
-E        +  where 422 = <Response [422 Unprocessable Entity]>.status_code
-E        +    where <Response [422 Unprocessable Entity]> = post('/api/auth/login', json={'email': 'user@example.com', 'password': 'wrong'})
-E        +      where post = <starlette.testclient.TestClient object at 0x7f937a8c9550>.post
-
-tests/test_api.py:24: AssertionError
-=============================== warnings summary ===============================
-tests/test_api.py: 11 warnings
-  /opt/pyvenv/lib/python3.13/site-packages/jwt/api_jwt.py:147: InsecureKeyLengthWarning: The HMAC key is 11 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
-    return self._jws.encode(
-
-tests/test_api.py: 11 warnings
-  /opt/pyvenv/lib/python3.13/site-packages/jwt/api_jwt.py:368: InsecureKeyLengthWarning: The HMAC key is 11 bytes long, which is below the minimum recommended length of 32 bytes for SHA256. See RFC 7518 Section 3.2.
-    decoded = self.decode_complete(
-
--- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+...........                                                              [100%]
 ================================ tests coverage ================================
 _______________ coverage: platform linux, python 3.13.5-final-0 ________________
 
 Name     Stmts   Miss  Cover   Missing
 --------------------------------------
-app.py     144      2    99%   69, 149
+app.py     145      1    99%   150
 --------------------------------------
-TOTAL      144      2    99%
-=========================== short test summary info ============================
-FAILED tests/test_api.py::test_auth - AssertionError: assert 422 == 401
- +  where 422 = <Response [422 Unprocessable Entity]>.status_code
- +    where <Response [422 Unprocessable Entity]> = post('/api/auth/login', json={'email': 'user@example.com', 'password': 'wrong'})
- +      where post = <starlette.testclient.TestClient object at 0x7f937a8c9550>.post
-1 failed, 10 passed, 22 warnings in 5.51s
+TOTAL      145      1    99%
+11 passed in 7.98s
