@@ -13,8 +13,8 @@ E   assert 200 == 422
      +  where 200 = <Response [200 OK]>.status_code
 /workspace/scratch/994931d427e3/work/incubyte-final/backend/tests/test_api.py:108: assert 200 == 422
 =============================== warnings summary ===============================
-../../../../../../tmp/incubyte-venv/lib/python3.12/site-packages/starlette/testclient.py:45
-  /tmp/incubyte-venv/lib/python3.12/site-packages/starlette/testclient.py:45: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+[local venv]/lib/python3.12/site-packages/starlette/testclient.py:45
+  [local venv]/lib/python3.12/site-packages/starlette/testclient.py:45: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
     _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html

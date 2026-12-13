@@ -8,7 +8,7 @@ Running 1 test using 1 worker
   ✘  1 tests/booking.spec.ts:41:1 › admin, search, booking, cancellation, and responsive UI use the real API (6.5s)
 
 
-  1) tests/booking.spec.ts:41:1 › admin, search, booking, cancellation, and responsive UI use the real API 
+  1) tests/booking.spec.ts:41:1 › admin, search, booking, cancellation, and responsive UI use the real API
 
     Error: expect(locator).toContainText(expected) failed
 
@@ -38,4 +38,4 @@ Running 1 test using 1 worker
     Error Context: test-results/booking-admin-search-booki-beb9a-ponsive-UI-use-the-real-API/error-context.md
 
   1 failed
-    tests/booking.spec.ts:41:1 › admin, search, booking, cancellation, and responsive UI use the real API 
+    tests/booking.spec.ts:41:1 › admin, search, booking, cancellation, and responsive UI use the real API

@@ -1,0 +1,49 @@
+Akshay:
+Complete my Incubyte Event Ticket Booking System assessment using the attached project ZIP. The backend previously passed 12/12 tests with 99% coverage, but independently verify these results.
+
+1. Install all dependencies and run both frontend and backend.
+2. Test every assessment requirement and fix any bugs.
+3. Capture genuine screenshots of the working application.
+4. Improve test coverage and code quality where necessary.
+5. Preserve the existing Git history and add AI co-authorship to every AI-assisted commit.
+6. Update the README and include actual test reports.
+7. Preserve complete, unedited AI conversation histories in the prompts folder.
+8. Publish to GitHub and verify the CI pipeline if access is available.
+9. Deploy the application if feasible.
+10. Prepare the final verified Git bundle.
+
+Do not fabricate test results, screenshots, commit history or deployment status. Clearly report any blockers.
+
+
+
+The submission deadline is today, December 13, at 10 PM IST. Prioritize mandatory requirements over optional improvements.
+
+
+
+
+
+
+
+
+
+
+
+project details are pasted text.txt file
+
+
+
+[Attachments: Akshay-Kumar-project(1).zip, Pasted text.txt]
+
+ChatGPT Dot:
+Got it. I’ll prioritize the verified bundle and submission requirements before GitHub and deployment.
+
+ChatGPT Dot:
+The ZIP has the Git history, but `prompts/` contains only a placeholder. The assessment requires the complete chats, and the history I can retrieve is truncated. Please send the original exports or public share links for the assessment chats, including this one if you can. I’ll keep testing and packaging the app in the meantime.
+
+Akshay:
+what do u want, be clear!
+
+and ask all the things at once, as am going to do some other task
+
+ChatGPT Dot:
+Just one thing: open [Plan Event Booking System](https://chatgpt.com/c/6b1aef88-7d88-83ec-89c8-d044eed33ecf), click **Share → Copy link**, and paste that link here. If you used any other AI chats for this assessment, paste their share links in the same reply. An original export also works. If it was just that one chat, one link is enough. I can copy this Dot exchange myself. No GitHub login or deployment setup needed for the bundle.

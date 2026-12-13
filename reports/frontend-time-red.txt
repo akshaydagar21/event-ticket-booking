@@ -20,7 +20,7 @@ Running 1 test using 1 worker
   ✘  1 tests/booking.spec.ts:55:1 › admin, search, booking, cancellation, and responsive UI use the real API (7.6s)
 
 
-  1) tests/booking.spec.ts:55:1 › admin, search, booking, cancellation, and responsive UI use the real API 
+  1) tests/booking.spec.ts:55:1 › admin, search, booking, cancellation, and responsive UI use the real API
 
     Error: expect(locator).toBeDisabled() failed
 
@@ -48,7 +48,7 @@ Running 1 test using 1 worker
     Error Context: test-results/booking-admin-search-booki-beb9a-ponsive-UI-use-the-real-API/error-context.md
 
   1 failed
-    tests/booking.spec.ts:55:1 › admin, search, booking, cancellation, and responsive UI use the real API 
+    tests/booking.spec.ts:55:1 › admin, search, booking, cancellation, and responsive UI use the real API
 npm notice
 npm notice New major version of npm available! 11.21.3 -> 12.2.3
 npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3

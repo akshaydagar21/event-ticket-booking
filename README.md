@@ -1,55 +1,99 @@
-# OutThere — Event Ticket Booking System
+# OutThere · Event Ticket Booking System
 
-A React/Tailwind SPA and FastAPI REST API backed by persistent SQLite. Users discover upcoming events, book tickets and cancel bookings. Administrators manage events and availability.
+OutThere is a React and Tailwind single-page app backed by a FastAPI API and persistent SQLite database. Customers can register, find upcoming events, book tickets and cancel their own bookings. Administrators can create, edit and delete upcoming events and add seats.
 
-## Local setup
-Requires Python 3.11+ and Node 22+. From the repository root:
+## Run locally
+
+Use Python 3.12 and Node.js 24, the versions used for verification. Open two terminals in the repository.
+
+**Terminal 1 (backend, Bash or Git Bash):**
 
 ```bash
 cd backend
 python -m venv .venv
-# Git Bash on Windows:
-source .venv/Scripts/activate
-# Linux/macOS instead: source .venv/bin/activate
-pip install -r requirements.txt
+source .venv/bin/activate             # macOS/Linux
+# On Windows Git Bash use: source .venv/Scripts/activate
+python -m pip install -r requirements.txt
 export JWT_SECRET=$(python -c 'import secrets; print(secrets.token_hex(32))')
-export ADMIN_EMAIL=admin@example.com
+export ADMIN_EMAIL=admin@example.test
 export ADMIN_PASSWORD='local-admin-password'
-python -m uvicorn app:production_app --factory --reload
+python -m uvicorn app:production_app --factory --host 127.0.0.1 --port 8000
 ```
 
-In another terminal, from the root:
+**Terminal 2 (frontend):**
 
 ```bash
 cd frontend
-npm install
+npm ci
 npm run dev
 ```
 
-Open http://localhost:5173. Sign in with the configured administrator to create future events. Register a separate user to book them. API documentation: http://localhost:8000/docs. The database is created automatically in `backend/events.sqlite3`. Keep the JWT secret stable across restarts. Use a strong unique admin password outside local development. Admin bootstrap only inserts a new account, not updates existing passwords.
+Open [http://localhost:5173](http://localhost:5173) and sign in as the configured admin to create an event with a future date. Sign out, register a separate customer, and use **Explore** and **My bookings**. The [API docs](http://127.0.0.1:8000/docs) are available while the backend is running.
 
-## Architecture and decisions
-
-FastAPI validates input, authenticates signed JWTs and checks roles server-side. SQLite foreign keys and unique event codes enforce integrity. Write transactions use BEGIN IMMEDIATE to serialize competing bookings and cancellations. Prices are stored in integer minor units, preserving the original total even after event price changes. Dates are normalized to UTC. Deletion is soft and rejected when confirmed bookings exist to preserve booking history. The UI displays INR as a chosen currency. The admin dashboard currently lists upcoming events only.
+The API creates `backend/events.sqlite3` by default. Set `DB_PATH` to use a different persistent disk location. Keep `JWT_SECRET` stable if existing sessions should survive a restart, and use a unique admin password. Bootstrap settings create an admin account once; they do not reset existing credentials. For a local production-build check, run `npm run build` then `npm run preview` in the frontend while the API is running. Vite proxies `/api` to port 8000 in both modes; a separately hosted frontend needs an equivalent reverse proxy.
 
 ## API
 
-- POST /api/auth/register, /api/auth/login
-- GET /api/events, /api/events/search (name, venue, category, startDate, endDate, minPrice, maxPrice)
-- POST /api/events; PUT and DELETE /api/events/:id (admin)
-- POST /api/events/:id/book; POST /api/events/:id/add-seats (admin for add-seats)
-- GET /api/bookings/me; POST /api/bookings/:id/cancel
+Event and booking routes require a signed Bearer token. Admin authorization is checked server-side, not just in the UI.
 
-All event and booking endpoints require a Bearer token. Event fields: code, name, venue, category, date (timezone-aware ISO 8601), price, seats.
+| Route | Action |
+| --- | --- |
+| `POST /api/auth/register`, `POST /api/auth/login` | Register or sign in and receive a JWT |
+| `GET /api/events`, `GET /api/events/search` | List upcoming events; filter by `name`, `venue`, `category`, `startDate`, `endDate`, `minPrice`, `maxPrice` |
+| `POST /api/events`, `PUT /api/events/:id`, `DELETE /api/events/:id` | Create, edit or delete an event (admin) |
+| `POST /api/events/:id/add-seats` | Increase inventory with `{"seats": 50}` (admin) |
+| `POST /api/events/:id/book` | Book tickets with `{"tickets": 2}` |
+| `GET /api/bookings/me`, `POST /api/bookings/:id/cancel` | List personal bookings or cancel one before the event starts |
 
-## Testing
+### Design decisions
 
-From backend: `python -m pytest -q --cov=app --cov-report=term-missing`. See `test-report.txt` for actual results. Tests use temporary on-disk databases. The initial red phase was executed before the API existed and failed at import; the first implementation passed ten tests and failed one login validation test, then the fix passed all eleven. This is a coarse-grained TDD cycle, not separate cycles for each endpoint. The latest run passes 12 tests with 99% statement coverage. A GitHub Actions workflow checks backend tests and frontend build on push and pull request. It has not been run on GitHub. Frontend dependencies could not be downloaded in the generation environment; a temporary compatibility preview was transpiled but Chromium blocked local navigation. The normal frontend build and browser testing remain pending.
+- Event codes are unique. Event times are stored in UTC and shown in the browser’s local time. Date and price range endpoints are inclusive.
+- SQLite `BEGIN IMMEDIATE` serializes writes that consume or restore seats. An unsuccessful operation rolls back. Ordinary event edits in the UI omit inventory so a stale editor cannot undo a concurrent booking.
+- Prices are stored as integer minor units. Booking totals are recorded at the time of purchase, so changing the event price does not change past totals. The UI displays INR.
+- An event with confirmed bookings cannot be deleted. Other deletions are soft, so cancelled bookings retain their event details. The admin interface shows upcoming events; API operations cover known event IDs.
+
+## Verification
+
+### Backend
+
+Use the backend environment above:
+
+```bash
+python -m pytest -q --cov=app --cov-report=term-missing
+```
+
+Tests use on-disk temporary databases and cover authentication, role checks, duplicate event codes, filters, invalid requests with unchanged inventory, concurrent reservations, historical prices, cancellation rules, persistence across restarts, and production configuration. See the [actual backend report](test-report.txt), [independent baseline](reports/backend-baseline.txt), and [failing pre-fix run](reports/backend-red.txt).
+
+### Frontend
+
+Stop any app servers already running on ports 8000 and 5173. From `frontend/` (with the backend Python environment active):
+
+```bash
+npm ci
+npm run typecheck
+npm run build
+npx playwright install chromium
+E2E_PREVIEW=1 npm run test:e2e
+```
+
+Playwright starts a fresh API and renders the production build in Chromium. The browser suite covers admin creation, editing, deletion and adding seats; customer registration and login; filters, booking and cancellation; sold-out and past-event behavior; the stale admin edit regression; and the mobile layout. Optional: set `SCREENSHOT_DIR` to an absolute path to capture screenshots, or `CHROMIUM_PATH` to an existing Chromium executable. See the [actual frontend report](reports/frontend.txt) and [stale inventory red run](reports/frontend-red.txt) and [event-start red run](reports/frontend-time-red.txt).
+
+The original commits contain the initial red/green sequence, and subsequent commits contain a failing regression test before its fix. GitHub Actions is configured to run the backend suite, typecheck and build the frontend, and run the browser suite. The checks ran locally; no hosted GitHub Actions run or live deployment is claimed.
 
 ## Screenshots
 
-Pending actual local frontend execution. No mock screenshots are represented as running software.
+These are Chromium captures from the end-to-end test running against the app and SQLite API with test data.
+
+| Explore | Booking |
+| --- | --- |
+| ![Desktop event listing](screenshots/explore-desktop.png) | ![Ticket selection dialog](screenshots/book-tickets-desktop.png) |
+| **My bookings** | **Admin controls** |
+| ![Customer’s booking history](screenshots/my-bookings-desktop.png) | ![Admin event controls](screenshots/admin-desktop.png) |
+
+[Open the mobile Explore screenshot](screenshots/explore-mobile.png).
 
 ## My AI Usage
 
-ChatGPT generated the initial repository, backend tests and implementation, React UI, documentation, and Git commits. It executed the backend tests and fixed the observed login validation failure. AI accelerated implementation and helped identify transaction and validation requirements. The candidate should review and understand the code and independently verify the UI before submission. No claim of manual candidate implementation is made. AI-assisted commits include a co-author trailer. The original conversation must be exported or shared and added to `prompts/` before submission; the generation environment cannot export the original chat itself.
+ChatGPT generated the initial FastAPI backend, API tests, React interface, README and commits. The follow-up used ChatGPT Dot to rerun the baseline, write regression tests, reproduce the inventory overwrite and invalid-range behavior, fix those issues, run the browser workflow, capture actual screenshots, and produce this bundle. Ruff and Prettier formatted the source; pytest and Playwright verified behavior.
+
+AI made it faster to write the checks and trace a cross-user bug. The existing API coverage alone did not reveal that the form submitted an old seat count. The browser test demonstrated the problem using two live sessions, and running the same test again showed that saving a new price no longer added seats back. The reports distinguish actual execution from what was not verified. AI-assisted commits identify ChatGPT as a co-author; this record does not claim manual implementation by the candidate. See [prompts/](prompts/) for conversation records and their status.
