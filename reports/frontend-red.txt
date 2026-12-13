@@ -1,0 +1,41 @@
+
+> event-ticket-ui@1.0.0 test:e2e
+> playwright test
+
+
+Running 1 test using 1 worker
+
+  ✘  1 tests/booking.spec.ts:41:1 › admin, search, booking, cancellation, and responsive UI use the real API (6.5s)
+
+
+  1) tests/booking.spec.ts:41:1 › admin, search, booking, cancellation, and responsive UI use the real API 
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: locator('article').filter({ hasText: 'Sunset Jazz' })
+    Expected substring: "0 seats available"
+    Received string:    "ConcertS12/28/2026, 7:39:00 AMSunset JazzCity Hall · JAZZ-12 seats available₹650.00EditAdd seatsDelete"
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toContainText" locator('article').filter({ hasText: 'Sunset Jazz' }) with timeout 5000ms
+      - waiting for locator('article').filter({ hasText: 'Sunset Jazz' })
+        - locator resolved to <article class="panel event">…</article>
+        - unexpected value "ConcertS12/28/2026, 7:39:00 AMSunset JazzCity Hall · JAZZ-12 seats available₹499.50EditAdd seatsDelete"
+        13 × locator resolved to <article class="panel event">…</article>
+           - unexpected value "ConcertS12/28/2026, 7:39:00 AMSunset JazzCity Hall · JAZZ-12 seats available₹650.00EditAdd seatsDelete"
+
+
+      93 |   await editor.getByLabel('Price').fill('650');
+      94 |   await editor.getByRole('button', { name: 'Save event' }).click();
+    > 95 |   await expect(jazzAdmin).toContainText('0 seats available');
+         |                           ^
+      96 |   await expect(jazzAdmin).toContainText('₹650.00');
+      97 |
+      98 |   await user.getByRole('button', { name: 'My bookings' }).click();
+        at ./frontend/tests/booking.spec.ts:95:27
+
+    Error Context: test-results/booking-admin-search-booki-beb9a-ponsive-UI-use-the-real-API/error-context.md
+
+  1 failed
+    tests/booking.spec.ts:41:1 › admin, search, booking, cancellation, and responsive UI use the real API 
