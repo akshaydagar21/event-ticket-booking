@@ -1,0 +1,56 @@
+npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+
+> event-ticket-ui@1.0.0 test:e2e
+> playwright test
+
+[WebServer] INFO:     Started server process [33]
+[WebServer] INFO:     Waiting for application startup.
+[WebServer] INFO:     Application startup complete.
+[WebServer] INFO:     Uvicorn running on http://127.0.0.1:8000 (Press CTRL+C to quit)
+[WebServer] (node:35) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+[WebServer] npm warn Unknown env config "http-proxy". This will stop working in the next major version of npm. See `npm help npmrc` for supported config options.
+[WebServer] (node:48) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 1 test using 1 worker
+
+(node:81) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✘  1 tests/booking.spec.ts:55:1 › admin, search, booking, cancellation, and responsive UI use the real API (7.6s)
+
+
+  1) tests/booking.spec.ts:55:1 › admin, search, booking, cancellation, and responsive UI use the real API 
+
+    Error: expect(locator).toBeDisabled() failed
+
+    Locator:  locator('article').filter({ hasText: 'Sunset Jazz' }).getByRole('button', { name: 'Book' })
+    Expected: disabled
+    Received: enabled
+    Timeout:  5000ms
+
+    Call log:
+      - Expect "toBeDisabled" locator('article').filter({ hasText: 'Sunset Jazz' }).getByRole('button', { name: 'Book' }) with timeout 5000ms
+      - waiting for locator('article').filter({ hasText: 'Sunset Jazz' }).getByRole('button', { name: 'Book' })
+        14 × locator resolved to <button class="primary">Book</button>
+           - unexpected value "enabled"
+
+
+      205 |   // The event begins while this already-loaded page is still open.
+      206 |   await mobile.clock.setFixedTime(new Date(futureDate(16) + ":00Z"));
+    > 207 |   await expect(book).toBeDisabled();
+          |                      ^
+      208 |   await mobile.getByRole("button", { name: "Sign out" }).click();
+      209 |   await expect(
+      210 |     mobile.getByRole("heading", { name: "Welcome back." }),
+        at ./frontend/tests/booking.spec.ts:207:22
+
+    Error Context: test-results/booking-admin-search-booki-beb9a-ponsive-UI-use-the-real-API/error-context.md
+
+  1 failed
+    tests/booking.spec.ts:55:1 › admin, search, booking, cancellation, and responsive UI use the real API 
+npm notice
+npm notice New major version of npm available! 11.21.3 -> 12.2.3
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+npm notice To update run: npm install -g npm@12.2.3
+npm notice
