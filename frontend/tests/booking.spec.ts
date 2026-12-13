@@ -199,7 +199,9 @@ test("admin, search, booking, cancellation, and responsive UI use the real API",
     ),
   ).toBe(true);
   await shot(mobile, "explore-mobile");
-  const mobileJazz = mobile.locator("article").filter({ hasText: "Sunset Jazz" });
+  const mobileJazz = mobile
+    .locator("article")
+    .filter({ hasText: "Sunset Jazz" });
   const book = mobileJazz.getByRole("button", { name: "Book" });
   await expect(book).toBeEnabled();
   // The event begins while this already-loaded page is still open.
