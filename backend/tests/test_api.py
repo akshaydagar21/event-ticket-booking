@@ -63,3 +63,12 @@ def test_concurrent(setup):
     with ThreadPoolExecutor(2) as pool:
         results=list(pool.map(lambda h:c.post(f'/api/events/{i}/book',headers=h,json={'tickets':4}).status_code,[u,o]))
     assert sorted(results)==[201,400]
+
+def test_cancel_after_start_and_delete_guard(setup):
+    c,a,u,o=setup; i=event(c,a).json()['id']
+    j=c.post(f'/api/events/{i}/book',headers=u,json={'tickets':1}).json()['id']
+    assert c.delete(f'/api/events/{i}',headers=a).status_code==409
+    assert c.put(f'/api/events/{i}',headers=a,json={'date':'2020-01-01T00:00:00Z'}).status_code==200
+    assert c.post(f'/api/bookings/{j}/cancel',headers=u).status_code==400
+    assert c.get('/api/bookings/me',headers=u).json()[0]['status']=='confirmed'
+    assert c.get('/api/bookings/me',headers=o).json()==[]

@@ -44,7 +44,7 @@ All event and booking endpoints require a Bearer token. Event fields: code, name
 
 ## Testing
 
-From backend: `python -m pytest -q --cov=app --cov-report=term-missing`. See `test-report.txt` for actual results. Tests use temporary on-disk databases. The initial red phase was executed before the API existed and failed at import; the first implementation passed ten tests and failed one login validation test, then the fix passed all eleven. This is a coarse-grained TDD cycle, not separate cycles for each endpoint. Frontend dependencies could not be downloaded in the generation environment, so frontend build and browser testing are pending.
+From backend: `python -m pytest -q --cov=app --cov-report=term-missing`. See `test-report.txt` for actual results. Tests use temporary on-disk databases. The initial red phase was executed before the API existed and failed at import; the first implementation passed ten tests and failed one login validation test, then the fix passed all eleven. This is a coarse-grained TDD cycle, not separate cycles for each endpoint. The latest run passes 12 tests with 99% statement coverage. A GitHub Actions workflow checks backend tests and frontend build on push and pull request. It has not been run on GitHub. Frontend dependencies could not be downloaded in the generation environment; a temporary compatibility preview was transpiled but Chromium blocked local navigation. The normal frontend build and browser testing remain pending.
 
 ## Screenshots
 
