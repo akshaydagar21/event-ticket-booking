@@ -1,4 +1,4 @@
 # AI conversation history
 
-- `ChatGPT-Dot-visible-conversation.txt` copies the visible messages from the follow-up assessment work through the transcript collection point, with speaker and attachment labels added outside the message text.
-- The original ChatGPT development conversation **Plan Event Booking System** is not included yet. Its available excerpts are truncated and are not a substitute for the original public share link or unedited export. This bundle is not yet complete for submission.
+- [ChatGPT · Plan Event Booking System](https://chatgpt.com/share/6b1e4c5a-0d64-83ee-9390-7b70476caa28): original development conversation, provided as a public ChatGPT share link.
+- [ChatGPT Dot · follow-up verification](ChatGPT-Dot-visible-conversation.txt): copy of the visible exchange through the final packaging request. Speaker and attachment labels are outside the message text; the private chat URL is redacted.
