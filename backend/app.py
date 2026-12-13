@@ -4,13 +4,15 @@ from datetime import datetime, timezone, timedelta
 from decimal import Decimal
 from typing import Annotated
 import jwt
-from fastapi import FastAPI, Depends, HTTPException, Header, Response
+from fastapi import FastAPI, Depends, HTTPException, Header, Query, Response
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field, AwareDatetime, StrictInt
 
 class Credentials(BaseModel):
     email: str = Field(pattern=r'^[^\s@]+@[^\s@]+\.[^\s@]+$')
     password: str = Field(min_length=1,max_length=128)
+MoneyQuery = Annotated[Decimal, Query(ge=0, max_digits=10, decimal_places=2)]
+
 class Event(BaseModel):
     code: str = Field(min_length=1,max_length=80)
     name: str = Field(min_length=1)
@@ -90,11 +92,15 @@ def create_app(path,secret,admin_email=None,admin_password=None):
         except sqlite3.IntegrityError: fail(409,'Event code already exists')
     @app.get('/api/events')
     @app.get('/api/events/search')
-    def search(name:str='',venue:str='',category:str='',startDate:AwareDatetime|None=None,endDate:AwareDatetime|None=None,minPrice:Decimal|None=None,maxPrice:Decimal|None=None,u=Depends(user)):
+    def search(name:str='',venue:str='',category:str='',startDate:AwareDatetime|None=None,endDate:AwareDatetime|None=None,minPrice:MoneyQuery|None=None,maxPrice:MoneyQuery|None=None,u=Depends(user)):
+        if startDate is not None and endDate is not None and startDate > endDate:
+            fail(422,'Start date must not be after end date')
+        if minPrice is not None and maxPrice is not None and minPrice > maxPrice:
+            fail(422,'Minimum price must not exceed maximum price')
         sql='SELECT * FROM events WHERE deleted=0 AND date>?'; args=[now()]
         for col,val in [('name',name),('venue',venue),('category',category)]:
             if val: sql+=f' AND instr(lower({col}),lower(?))>0'; args.append(val)
-        for col,op,val in [('date','>=',stamp(startDate) if startDate else None),('date','<=',stamp(endDate) if endDate else None),('price','>=',float(minPrice*100) if minPrice is not None else None),('price','<=',float(maxPrice*100) if maxPrice is not None else None)]:
+        for col,op,val in [('date','>=',stamp(startDate) if startDate else None),('date','<=',stamp(endDate) if endDate else None),('price','>=',int(minPrice*100) if minPrice is not None else None),('price','<=',int(maxPrice*100) if maxPrice is not None else None)]:
             if val is not None: sql+=f' AND {col}{op}?'; args.append(val)
         with db() as c: return [event_json(e) for e in c.execute(sql+' ORDER BY date',args)]
     @app.put('/api/events/{i}')
